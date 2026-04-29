@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Game for Raha 💖</title>
+  <style>
+    :root {
+      --bg: #fff4e6;
+      --text: #3a2414;
+      --muted: #8b684d;
+      --primary: #ff7a18;
+      --secondary: #ffb347;
+      --deep: #d94d04;
+      --shadow: 0 24px 70px rgba(214, 94, 12, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255, 122, 24, 0.28), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(255, 179, 71, 0.28), transparent 35%),
+        linear-gradient(135deg, #fff8ed, #ffe8c8);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .game-card {
+      width: min(780px, 100%);
+      text-align: center;
+      padding: clamp(28px, 5vw, 52px);
+      border-radius: 36px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.88), rgba(255,244,226,0.72));
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 173, 91, 0.36);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .game-card::before {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      right: -90px;
+      top: -100px;
+      background: radial-gradient(circle, rgba(255, 122, 24, 0.22), transparent 70%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255, 122, 24, 0.12);
+      color: var(--deep);
+      font-weight: 900;
+      font-size: 0.85rem;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 7vw, 5rem);
+      line-height: 0.95;
+      letter-spacing: -0.06em;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 1.05rem;
+    }
+
+    .hearts {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin: 30px 0 22px;
+    }
+
+    .heart-btn {
+      width: 76px;
+      height: 76px;
+      border-radius: 24px;
+      border: 0;
+      cursor: pointer;
+      background: rgba(255,255,255,0.76);
+      box-shadow: 0 14px 30px rgba(255, 122, 24, 0.16);
+      font-size: 2.2rem;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .heart-btn:hover {
+      transform: translateY(-8px) rotate(-4deg) scale(1.08);
+      box-shadow: 0 22px 48px rgba(255, 122, 24, 0.25);
+      background: #fff1df;
+    }
+
+    .heart-btn.used {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .result {
+      min-height: 56px;
+      color: var(--deep);
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      font-weight: 900;
+      margin-top: 10px;
+    }
+
+    .streak {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 14px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(255, 122, 24, 0.12);
+      color: var(--deep);
+      font-weight: 900;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .btn {
+      border: 0;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 20px;
+      border-radius: 999px;
+      font-weight: 900;
+      transition: transform 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      color: white;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      box-shadow: 0 16px 32px rgba(255, 122, 24, 0.28);
+    }
+
+    .btn-soft {
+      color: var(--deep);
+      background: rgba(255,255,255,0.75);
+      border: 1px solid rgba(255, 122, 24, 0.22);
+    }
+
+    .floating-heart {
+      position: fixed;
+      bottom: -40px;
+      pointer-events: none;
+      animation: floatUp linear forwards;
+      z-index: 0;
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 1; }
+      to { transform: translateY(-115vh) rotate(360deg); opacity: 0; }
+    }
+
+    .burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 5;
+      font-size: 24px;
+      animation: burst 1.4s ease forwards;
+    }
+
+    @keyframes burst {
+      0% { opacity: 0; transform: translate(0,0) scale(0.4); }
+      15% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.5) rotate(180deg); }
+    }
+  
+
+    .game-divider {
+      margin: 34px auto 24px;
+      width: min(520px, 100%);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,122,24,0.28), transparent);
+    }
+
+    .second-game {
+      margin-top: 22px;
+      padding: 24px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid rgba(255, 122, 24, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .second-game::before {
+      content: "🐾";
+      position: absolute;
+      right: 18px;
+      top: 10px;
+      font-size: 4.5rem;
+      opacity: 0.08;
+      transform: rotate(-14deg);
+    }
+
+    .treat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 22px auto 16px;
+      width: min(420px, 100%);
+    }
+
+    .treat-hole {
+      border: 0;
+      min-height: 92px;
+      border-radius: 24px;
+      cursor: pointer;
+      background: linear-gradient(145deg, rgba(255,255,255,0.9), rgba(255,238,212,0.78));
+      box-shadow: 0 14px 30px rgba(255, 122, 24, 0.12);
+      font-size: 2.4rem;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .treat-hole:hover {
+      transform: translateY(-6px) rotate(-2deg);
+      box-shadow: 0 22px 42px rgba(255, 122, 24, 0.22);
+      background: #fff1df;
+    }
+
+    .treat-hole.opened {
+      transform: scale(0.96);
+      opacity: 0.8;
+      cursor: default;
+    }
+
+    .treat-hole.winner {
+      background: linear-gradient(135deg, #ff7a18, #ffb347);
+      color: white;
+      animation: winnerPop 0.8s ease;
+    }
+
+    .treat-hole.shake {
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+      100% { transform: translateX(0); }
+    }
+
+    .sniff {
+      margin-top: 8px;
+      font-weight: 800;
+      color: var(--deep);
+    }
+
+    .dog {
+      position: absolute;
+      bottom: -6px;
+      left: 12px;
+      font-size: 2.2rem;
+      animation: dogWag 1.2s ease-in-out infinite;
+    }
+
+    @keyframes dogWag {
+      0%,100%{ transform: rotate(0deg); }
+      50%{ transform: rotate(6deg); }
+    }
+
+    @keyframes winnerPop {
+      0% { transform: scale(0.8) rotate(-6deg); }
+      50% { transform: scale(1.16) rotate(5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .paw-pop {
+      position: fixed;
+      pointer-events: none;
+      z-index: 10;
+      font-size: 24px;
+      animation: pawPop 1.1s ease forwards;
+    }
+
+    @keyframes pawPop {
+      0% { transform: translateY(0) scale(0.4); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translateY(-80px) scale(1.4) rotate(18deg); opacity: 0; }
+    }
+
+    @media (max-width: 520px) {
+      .treat-hole {
+        min-height: 74px;
+        font-size: 2rem;
+      }
+    }
+  
+
+    /* Premium Genshin-style wish game */
+    .genshin-game {
+      background:
+        radial-gradient(circle at 50% 20%, rgba(122, 92, 255, 0.18), transparent 34%),
+        radial-gradient(circle at 20% 80%, rgba(255, 179, 71, 0.22), transparent 32%),
+        rgba(255, 255, 255, 0.58);
+    }
+
+    .wish-stage {
+      position: relative;
+      margin: 22px auto;
+      width: min(520px, 100%);
+      min-height: 310px;
+      border-radius: 30px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at center, rgba(255, 255, 255, 0.75), transparent 24%),
+        linear-gradient(145deg, rgba(25, 20, 60, 0.95), rgba(40, 25, 90, 0.95));
+      box-shadow: 0 28px 70px rgba(20, 10, 60, 0.35);
+      border: 2px solid rgba(255,255,255,0.25);
+      transition: background 0.4s ease;
+    }
+
+    .wish-stage.r5 { background: linear-gradient(145deg, #2b1a00, #7a4b00); }
+    .wish-stage.r4 { background: linear-gradient(145deg, #1c1038, #5a3bb0); }
+    .wish-stage.r3 { background: linear-gradient(145deg, #0c2a3a, #2b6f8a); }
+
+    .wish-stage::before {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.28);
+      box-shadow:
+        0 0 0 18px rgba(255,255,255,0.06),
+        0 0 70px rgba(255,255,255,0.34);
+      animation: portalSpin 8s linear infinite;
+    }
+
+    .wish-stage::after {
+      content: "✦ ✧ ✦";
+      position: absolute;
+      top: 18px;
+      color: rgba(255,255,255,0.75);
+      letter-spacing: 18px;
+      font-size: 1.15rem;
+      animation: starBlink 1.6s ease-in-out infinite;
+    }
+
+    @keyframes portalSpin {
+      from { transform: rotate(0deg) scale(1); }
+      to { transform: rotate(360deg) scale(1); }
+    }
+
+    @keyframes starBlink {
+      0%, 100% { opacity: 0.45; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(4px); }
+    }
+
+    .wish-orb {
+      position: relative;
+      z-index: 2;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 35% 30%, #fff, #ffd36c 38%, #ff7a18 72%);
+      box-shadow:
+        0 0 32px rgba(255,255,255,0.85),
+        0 0 65px rgba(255, 179, 71, 0.78),
+        0 24px 55px rgba(70, 36, 120, 0.24);
+      font-size: 3rem;
+      cursor: pointer;
+      animation: wishOrbFloat 2.6s ease-in-out infinite;
+    }
+
+    @keyframes wishOrbFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.04); }
+    }
+
+    .wish-stage.pulling .wish-orb {
+      animation: wishPull 1.6s ease forwards;
+    }
+
+    @keyframes wishPull {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.35); filter: brightness(1.3); }
+      70% { transform: scale(0.25) translateY(-260px); opacity: 0.6; }
+      100% { transform: scale(0); opacity: 0; }
+    }
+
+    .shooting-star {
+      position: absolute;
+      z-index: 3;
+      width: 160px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--star-color, #fff), transparent);
+      box-shadow: 0 0 25px var(--star-color, #fff);
+      animation: shootingStar 1.1s ease forwards;
+    }
+
+    @keyframes shootingStar {
+      from { transform: translate(-260px, -120px) rotate(-22deg); opacity: 0; }
+      20% { opacity: 1; }
+      to { transform: translate(360px, 170px) rotate(-22deg); opacity: 0; }
+    }
+
+    .character-card {
+      position: relative;
+      z-index: 4;
+      width: min(330px, 86%);
+      padding: 24px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 28px 70px rgba(30, 20, 70, 0.28);
+      border: 2px solid rgba(255,255,255,0.74);
+      transform: scale(0.7) rotate(-4deg);
+      opacity: 0;
+      animation: revealCharacter 0.8s ease forwards;
+      text-align: center;
+    }
+
+    .character-card.five {
+      background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(255, 227, 150, 0.9));
+      box-shadow: 0 0 45px rgba(255, 190, 70, 0.72), 0 28px 70px rgba(30,20,70,0.24);
+    }
+
+    .character-card.four {
+      background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(215, 190, 255, 0.9));
+      box-shadow: 0 0 38px rgba(155, 110, 255, 0.52), 0 28px 70px rgba(30,20,70,0.22);
+    }
+
+    @keyframes revealCharacter {
+      0% { opacity: 0; transform: scale(0.62) rotate(-8deg) translateY(40px); filter: blur(8px); }
+      60% { opacity: 1; transform: scale(1.08) rotate(2deg) translateY(0); filter: blur(0); }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    .character-avatar {
+      width: 94px;
+      height: 94px;
+      border-radius: 30px;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      font-size: 3.2rem;
+      background: linear-gradient(135deg, rgba(255,122,24,0.22), rgba(255,255,255,0.9));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 16px 34px rgba(255,122,24,0.16);
+    }
+
+    .character-name {
+      font-size: 1.7rem;
+      font-weight: 950;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .rarity-stars {
+      letter-spacing: 3px;
+      font-size: 1.25rem;
+      color: #d99100;
+      margin-bottom: 10px;
+    }
+
+    .character-line {
+      color: var(--muted);
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .wish-controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .wish-note {
+      margin-top: 12px;
+      font-weight: 900;
+      color: var(--deep);
+    }
+
+    .spark-fall {
+      position: fixed;
+      pointer-events: none;
+      z-index: 20;
+      font-size: 22px;
+      animation: sparkFall 1.5s ease forwards;
+    }
+
+    @keyframes sparkFall {
+      0% { opacity: 0; transform: translateY(-20px) scale(0.5) rotate(0deg); }
+      18% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(130px) scale(1.35) rotate(180deg); }
+    }
+  
+
+    /* Floating Nenny interaction */
+    .nenny-buddy {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 80;
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .nenny-speech {
+      max-width: 230px;
+      padding: 13px 16px;
+      border-radius: 22px 22px 6px 22px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 122, 24, 0.2);
+      box-shadow: 0 16px 36px rgba(194, 91, 15, 0.16);
+      color: var(--deep);
+      font-weight: 900;
+      line-height: 1.4;
+      opacity: 0;
+      transform: translateY(12px) scale(0.95);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .nenny-speech.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .nenny-dog {
+      pointer-events: auto;
+      width: 72px;
+      height: 72px;
+      border: 0;
+      border-radius: 26px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #fff, #ffe3bd);
+      box-shadow: 0 18px 42px rgba(255, 122, 24, 0.24);
+      font-size: 2.5rem;
+      animation: nennyBounce 2.2s ease-in-out infinite;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .nenny-dog:hover {
+      transform: translateY(-8px) rotate(-6deg) scale(1.08);
+      box-shadow: 0 26px 56px rgba(255, 122, 24, 0.32);
+    }
+
+    @keyframes nennyBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .nenny-paw {
+      position: fixed;
+      pointer-events: none;
+      z-index: 90;
+      font-size: 22px;
+      animation: nennyPaw 1.2s ease forwards;
+    }
+
+    @keyframes nennyPaw {
+      0% { opacity: 0; transform: translateY(0) scale(0.5) rotate(0deg); }
+      15% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-85px) scale(1.4) rotate(20deg); }
+    }
+
+    @media (max-width: 650px) {
+      .nenny-buddy {
+        right: 12px;
+        bottom: 14px;
+      }
+
+      .nenny-speech {
+        max-width: 180px;
+        font-size: 0.86rem;
+      }
+
+      .nenny-dog {
+        width: 62px;
+        height: 62px;
+        font-size: 2.1rem;
+      }
+    }
+
+
+
+    /* Floating Nenny interaction */
+    .nenny-buddy {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 999;
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .nenny-speech {
+      max-width: 235px;
+      padding: 13px 16px;
+      border-radius: 22px 22px 6px 22px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 122, 24, 0.22);
+      box-shadow: 0 18px 45px rgba(194, 91, 15, 0.18);
+      color: var(--deep);
+      font-weight: 900;
+      line-height: 1.45;
+      opacity: 0;
+      transform: translateY(12px) scale(0.95);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      pointer-events: none;
+    }
+
+    .nenny-speech.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .nenny-dog {
+      width: 74px;
+      height: 74px;
+      border: 0;
+      border-radius: 26px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #fff, #ffe3bd);
+      box-shadow: 0 18px 42px rgba(255, 122, 24, 0.26);
+      font-size: 2.5rem;
+      animation: nennyBounce 2.2s ease-in-out infinite;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .nenny-dog:hover {
+      transform: translateY(-8px) rotate(-6deg) scale(1.08);
+      box-shadow: 0 26px 56px rgba(255, 122, 24, 0.34);
+    }
+
+    @keyframes nennyBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .nenny-paw {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1000;
+      font-size: 23px;
+      animation: nennyPaw 1.2s ease forwards;
+    }
+
+    @keyframes nennyPaw {
+      0% { opacity: 0; transform: translateY(0) scale(0.5) rotate(0deg); }
+      15% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-85px) scale(1.4) rotate(20deg); }
+    }
+
+    @media (max-width: 650px) {
+      .nenny-buddy {
+        right: 12px;
+        bottom: 14px;
+      }
+
+      .nenny-speech {
+        max-width: 180px;
+        font-size: 0.86rem;
+      }
+
+      .nenny-dog {
+        width: 62px;
+        height: 62px;
+        font-size: 2.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-card">
+    <div class="eyebrow">💖 Daily love game</div>
+    <h1>Heart Match</h1>
+    <p>Pick one heart. One of them hides today’s special message. You can play once every day, so choose with your heart.</p>
+
+    <div class="hearts" id="daily-hearts"></div>
+    <div class="result" id="daily-result">Choose your heart for today 💌</div>
+    <div class="streak" id="streak">🔥 Streak: 0 days</div>
+
+    <div class="actions">
+      <a class="btn btn-soft" href="index.html">← Back to birthday page</a>
+      <button class="btn btn-primary" onclick="resetForTesting()">Reset test</button>
+    </div>
+
+    <div class="game-divider"></div>
+
+    <section class="second-game">
+      <div class="eyebrow">🐶 Nenny’s game</div>
+      <h1 style="font-size:clamp(2rem,5vw,3.7rem);">Treat Hunt</h1>
+      <p>Nenny hid one special treat. Follow the sniff hints and find it before time runs out 😄</p>
+      <div class="treat-grid" id="treat-grid"></div>
+      <div class="result" id="treat-result">Choose a paw spot 🐾</div>
+      <div class="streak" id="treat-attempts">Attempts left: 3 • Time: <span id="timer">15</span>s</div>
+      <div class="sniff" id="sniff">Sniff meter: —</div>
+      <div class="dog">🐶</div>
+    </section>
+
+    <div class="game-divider"></div>
+
+    <section class="second-game genshin-game">
+      <div class="eyebrow">✨ Genshin Impact</div>
+      <h1 style="font-size:clamp(2rem,5vw,3.7rem);">Raha’s Wish</h1>
+      <p>Tap the glowing wish orb and watch a character come home with a little animation 💫</p>
+
+      <div class="wish-stage" id="wish-stage">
+        <div class="wish-orb" id="wish-orb" onclick="makeWish()">✨</div>
+      </div>
+
+      <div class="wish-controls">
+        <button class="btn btn-primary" onclick="makeWish()">Make a Wish ✨</button>
+        <button class="btn btn-soft" onclick="resetWish()">Reset Wish</button>
+      </div>
+
+      <div class="wish-note" id="wish-result">Click the orb to start 💫</div>
+      <div class="streak" id="pity">⭐ Pity: 0 / 10</div>
+    </section>
+
+  </main>
+
+  <div class="nenny-buddy">
+    <div class="nenny-speech" id="nenny-speech">Woof! Raha is my favorite human 🐶🧡</div>
+    <button class="nenny-dog" onclick="talkNenny()">🐶</button>
+  </div>
+
+  <script>
+    const dailyMessages = [
+      'Today’s message: I love you more than yesterday 🧡',
+      'Today’s message: You are my calm in every chaos 💖',
+      'Today’s message: I am proud of you, Raha 🌙',
+      'Today’s message: Nenny’s favorite human is my favorite human too 🐶',
+      'Today’s message: One day, all this distance will become a memory 💌',
+      'Today’s message: Your smile is still my favorite thing ✨',
+      'Today’s message: I choose you. Again and again. 💗'
+    ];
+
+    function createFloatingHearts() {
+      for (let i = 0; i < 18; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'floating-heart';
+        heart.textContent = ['🧡', '💖', '✨', '💕'][Math.floor(Math.random() * 4)];
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.fontSize = (18 + Math.random() * 24) + 'px';
+        heart.style.animationDuration = (6 + Math.random() * 6) + 's';
+        heart.style.animationDelay = (Math.random() * 4) + 's';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 11000);
+      }
+    }
+
+    function burstAtButton(button) {
+      const rect = button.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+
+      for (let i = 0; i < 28; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'burst';
+        particle.textContent = ['🧡', '💖', '✨', '💌'][Math.floor(Math.random() * 4)];
+        particle.style.left = x + 'px';
+        particle.style.top = y + 'px';
+        particle.style.setProperty('--x', (Math.random() * 260 - 130) + 'px');
+        particle.style.setProperty('--y', (Math.random() * 220 - 130) + 'px');
+        document.body.appendChild(particle);
+        setTimeout(() => particle.remove(), 1500);
+      }
+    }
+
+    function setupDailyGame() {
+      const container = document.getElementById('daily-hearts');
+      const result = document.getElementById('daily-result');
+      const streakText = document.getElementById('streak');
+
+      const today = new Date().toDateString();
+      const savedDay = localStorage.getItem('playedDay');
+      let streak = parseInt(localStorage.getItem('loveStreak') || '0');
+
+      if (savedDay !== today) {
+        localStorage.setItem('playedDay', today);
+        localStorage.setItem('playedToday', 'false');
+      }
+
+      streakText.textContent = `🔥 Streak: ${streak} days`;
+      container.innerHTML = '';
+
+      const dailySeed = new Date().getFullYear() + new Date().getMonth() + new Date().getDate();
+      const correctIndex = dailySeed % 5;
+      const messageIndex = dailySeed % dailyMessages.length;
+
+      for (let i = 0; i < 5; i++) {
+        const btn = document.createElement('button');
+        btn.textContent = '💖';
+        btn.className = 'heart-btn';
+
+        if (localStorage.getItem('playedToday') === 'true') {
+          btn.classList.add('used');
+        }
+
+        btn.onclick = () => {
+          if (localStorage.getItem('playedToday') === 'true') {
+            result.textContent = 'You already played today 😄 come back tomorrow 💗';
+            return;
+          }
+
+          burstAtButton(btn);
+
+          if (i === correctIndex) {
+            result.textContent = dailyMessages[messageIndex];
+            streak++;
+            localStorage.setItem('loveStreak', streak);
+          } else {
+            result.textContent = 'Oops 😜 wrong heart… but I still love you endlessly 💕';
+            streak = 0;
+            localStorage.setItem('loveStreak', streak);
+          }
+
+          localStorage.setItem('playedToday', 'true');
+          streakText.textContent = `🔥 Streak: ${streak} days`;
+          document.querySelectorAll('.heart-btn').forEach(b => b.classList.add('used'));
+        };
+
+        container.appendChild(btn);
+      }
+    }
+
+    function resetForTesting() {
+      localStorage.removeItem('playedToday');
+      localStorage.removeItem('playedDay');
+      setupDailyGame();
+      setupTreatGame();
+      document.getElementById('daily-result').textContent = 'Choose your heart for today 💌';
+    }
+
+    // Genshin Wish Game
+    let pityCount = 0;
+    let wishing = false;
+
+    const characters = [
+      { name: 'Raiden Shogun', rarity: 5, icon: '⚡', line: 'Electro queen came home for Raha!' },
+      { name: 'Nahida', rarity: 5, icon: '🌿', line: 'Tiny wisdom queen appears!' },
+      { name: 'Furina', rarity: 5, icon: '💧', line: 'Drama, elegance, and sparkle!' },
+      { name: 'Zhongli', rarity: 5, icon: '🪨', line: 'Raha is protected forever.' },
+      { name: 'Klee', rarity: 5, icon: '💣', line: 'Cute chaos has arrived!' },
+      { name: 'Xiangling', rarity: 4, icon: '🍜', line: 'Cooking energy unlocked!' },
+      { name: 'Bennett', rarity: 4, icon: '🔥', line: 'Bad luck? Not today!' },
+      { name: 'Barbara', rarity: 4, icon: '💙', line: 'Healing vibes for Raha.' },
+      { name: 'Noelle', rarity: 4, icon: '🛡️', line: 'Soft, strong, reliable.' },
+      { name: 'A cute slime', rarity: 3, icon: '🫧', line: 'Not rare, but still adorable.' }
+    ];
+
+    function createWishSparkles(rarity) {
+      const amount = rarity === 5 ? 55 : rarity === 4 ? 34 : 20;
+      const icons = rarity === 5 ? ['💛','✨','🌟','⭐'] : rarity === 4 ? ['💜','✨','⭐'] : ['💙','✨'];
+
+      for (let i = 0; i < amount; i++) {
+        const spark = document.createElement('div');
+        spark.className = 'spark-fall';
+        spark.textContent = icons[Math.floor(Math.random() * icons.length)];
+        spark.style.left = Math.random() * 100 + 'vw';
+        spark.style.top = Math.random() * 60 + 'vh';
+        spark.style.animationDelay = (Math.random() * 0.5) + 's';
+        document.body.appendChild(spark);
+        setTimeout(() => spark.remove(), 1900);
+      }
+    }
+
+    function makeWish() {
+      if (wishing) return;
+      wishing = true;
+
+      const stage = document.getElementById('wish-stage');
+      const result = document.getElementById('wish-result');
+      const pity = document.getElementById('pity');
+
+      // decide rarity FIRST (like real genshin animation color)
+      let chance = Math.random();
+      let rarity;
+
+      if (pityCount + 1 >= 10 || chance < 0.13) rarity = 5;
+      else if (chance < 0.48) rarity = 4;
+      else rarity = 3;
+
+      // apply visual theme
+      stage.classList.remove('r3','r4','r5');
+      stage.classList.add('pulling', 'r' + rarity);
+
+      const starColor = rarity === 5 ? '#ffd36c' : rarity === 4 ? '#c084fc' : '#60a5fa';
+
+      result.textContent = 'A wish is flying across the sky... ✨';
+
+      for (let i = 0; i < 10; i++) {
+        const star = document.createElement('div');
+        star.className = 'shooting-star';
+        star.style.setProperty('--star-color', starColor);
+        star.style.top = (20 + Math.random() * 200) + 'px';
+        star.style.left = (Math.random() * 120 - 40) + 'px';
+        star.style.animationDelay = (i * 0.08) + 's';
+        stage.appendChild(star);
+        setTimeout(() => star.remove(), 1400);
+      }
+
+      setTimeout(() => {
+        pityCount++;
+        let selected;
+
+        if (rarity === 5) {
+          const fiveStars = characters.filter(c => c.rarity === 5);
+          selected = fiveStars[Math.floor(Math.random() * fiveStars.length)];
+          pityCount = 0;
+        } else if (rarity === 4) {
+          const fourStars = characters.filter(c => c.rarity === 4);
+          selected = fourStars[Math.floor(Math.random() * fourStars.length)];
+        } else {
+          selected = characters.find(c => c.rarity === 3);
+        }
+
+        stage.innerHTML = `
+          <div class="character-card ${selected.rarity === 5 ? 'five' : selected.rarity === 4 ? 'four' : ''}">
+            <div class="character-avatar">${selected.icon}</div>
+            <div class="character-name">${selected.name}</div>
+            <div class="rarity-stars">${'★'.repeat(selected.rarity)}</div>
+            <div class="character-line">${selected.line}</div>
+          </div>
+        `;
+
+        createWishSparkles(selected.rarity);
+        result.textContent = selected.rarity === 5 ? '✨ GOLD WISH!!! Raha got a 5★ 💛' : selected.rarity === 4 ? '💜 Purple glow! 4★ character!' : '💙 Blue wish… cute but common';
+        pity.textContent = `⭐ Pity: ${pityCount} / 10`;
+        wishing = false;
+      }, 1800);
+    }
+
+    function resetWish() {
+      const stage = document.getElementById('wish-stage');
+      stage.classList.remove('pulling');
+      stage.innerHTML = '<div class="wish-orb" id="wish-orb" onclick="makeWish()">✨</div>';
+      document.getElementById('wish-result').textContent = 'Click the orb to start 💫';
+      wishing = false;
+    }
+
+    function pawBurst(button) {
+      const rect = button.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+
+      for (let i = 0; i < 16; i++) {
+        const paw = document.createElement('div');
+        paw.className = 'paw-pop';
+        paw.textContent = ['🐾', '🦴', '✨', '🐶'][Math.floor(Math.random() * 4)];
+        paw.style.left = (x + Math.random() * 70 - 35) + 'px';
+        paw.style.top = (y + Math.random() * 30 - 15) + 'px';
+        paw.style.animationDelay = (Math.random() * 0.18) + 's';
+        document.body.appendChild(paw);
+        setTimeout(() => paw.remove(), 1300);
+      }
+    }
+
+    function setupTreatGame() {
+      const grid = document.getElementById('treat-grid');
+      const result = document.getElementById('treat-result');
+      const attemptsText = document.getElementById('treat-attempts');
+      const sniffText = document.getElementById('sniff');
+      let timerEl = document.getElementById('timer');
+
+      let attempts = 3;
+      let gameOver = false;
+      let time = 15;
+
+      grid.innerHTML = '';
+      result.textContent = 'Choose a paw spot 🐾';
+      attemptsText.innerHTML = `Attempts left: ${attempts} • Time: <span id="timer">${time}</span>s`;
+      sniffText.textContent = 'Sniff meter: —';
+
+      const treatIndex = Math.floor(Math.random() * 9);
+      const toXY = (i) => ({ x: i % 3, y: Math.floor(i / 3) });
+      const target = toXY(treatIndex);
+
+      const interval = setInterval(() => {
+        if (gameOver) return clearInterval(interval);
+        time--;
+        timerEl = document.getElementById('timer');
+        if (timerEl) timerEl.textContent = time;
+        if (time <= 0) {
+          gameOver = true;
+          result.textContent = 'Time up! Nenny found it first 😭';
+          attemptsText.innerHTML = '<button class="btn btn-primary" onclick="setupTreatGame()">Play again 🐶</button>';
+          clearInterval(interval);
+        }
+      }, 1000);
+
+      function sniffHint(i) {
+        const p = toXY(i);
+        const dist = Math.abs(p.x - target.x) + Math.abs(p.y - target.y);
+        if (dist === 0) return '🔥 Super hot!';
+        if (dist === 1) return '😳 Very warm…';
+        if (dist === 2) return '🙂 Warm';
+        return '🥶 Cold';
+      }
+
+      for (let i = 0; i < 9; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'treat-hole';
+        btn.textContent = '🐾';
+
+        btn.onclick = () => {
+          if (gameOver || btn.classList.contains('opened')) return;
+          pawBurst(btn);
+
+          if (i === treatIndex) {
+            btn.textContent = '🦴';
+            btn.classList.add('winner');
+            result.textContent = 'Yay! Raha found Nenny’s treat 🐶🧡';
+            attemptsText.textContent = 'Perfect sniff!';
+            sniffText.textContent = 'Sniff meter: 🔥';
+            gameOver = true;
+            createFloatingHearts();
+            clearInterval(interval);
+          } else {
+            attempts--;
+            btn.textContent = '✨';
+            btn.classList.add('opened','shake');
+            setTimeout(()=>btn.classList.remove('shake'), 350);
+
+            const hint = sniffHint(i);
+            sniffText.textContent = 'Sniff meter: ' + hint;
+            result.textContent = hint + ' Try another spot 💗';
+            attemptsText.innerHTML = `Attempts left: ${attempts} • Time: <span id="timer">${time}</span>s`;
+
+            if (attempts === 0) {
+              gameOver = true;
+              result.textContent = 'Nenny ate the treat first 😭 Try again!';
+              attemptsText.innerHTML = '<button class="btn btn-primary" onclick="setupTreatGame()">Play again 🐶</button>';
+              clearInterval(interval);
+            }
+          }
+        };
+
+        grid.appendChild(btn);
+      }
+    }
+
+    function talkNenny() {
+      const speech = document.getElementById('nenny-speech');
+      const lines = [
+        'Woof! Raha is my favorite human 🐶🧡',
+        'Raha deserves all the love today 💖',
+        'I saw how much he loves you 😏',
+        'Give me treats and I will tell secrets 🦴',
+        'You both are my favorite humans 🐾',
+        'Today is Raha’s special day 🎂',
+        'He made all this for you 💗',
+        'Nenny approves this love story 🐶✨'
+      ];
+
+      speech.textContent = lines[Math.floor(Math.random() * lines.length)];
+      speech.classList.add('show');
+      createNennyPaws();
+
+      setTimeout(() => {
+        speech.classList.remove('show');
+      }, 2700);
+    }
+
+    function createNennyPaws() {
+      const dog = document.querySelector('.nenny-dog');
+      const rect = dog.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+
+      for (let i = 0; i < 14; i++) {
+        const paw = document.createElement('div');
+        paw.className = 'nenny-paw';
+        paw.textContent = ['🐾', '🧡', '✨', '🦴'][Math.floor(Math.random() * 4)];
+        paw.style.left = (x + Math.random() * 80 - 40) + 'px';
+        paw.style.top = (y + Math.random() * 30 - 15) + 'px';
+        paw.style.animationDelay = (Math.random() * 0.22) + 's';
+        document.body.appendChild(paw);
+        setTimeout(() => paw.remove(), 1400);
+      }
+    }
+
+    createFloatingHearts();
+    setInterval(createFloatingHearts, 6000);
+    setupDailyGame();
+    setupTreatGame();
+  </script>
+</body>
+</html>
